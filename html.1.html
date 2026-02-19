@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NumConvert — Number System Converter</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: hsl(220 20% 7%);
+      --fg: hsl(180 10% 90%);
+      --card: hsl(220 18% 10%);
+      --primary: hsl(175 80% 50%);
+      --accent: hsl(145 70% 50%);
+      --border: hsl(220 15% 18%);
+      --input-bg: hsl(220 15% 14%);
+      --secondary: hsl(220 15% 16%);
+      --muted: hsl(220 10% 50%);
+      --destructive: hsl(0 70% 55%);
+      --radius: 0.75rem;
+      --font-sans: 'Space Grotesk', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+    }
+
+    .header-inner {
+      max-width: 48rem;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.5rem;
+      background: hsl(175 80% 50% / 0.15);
+      color: var(--primary);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .logo-text h1 {
+      font-family: var(--font-mono);
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .logo-text h1 span { color: var(--primary); }
+    .logo-text p { font-size: 0.75rem; color: var(--muted); }
+
+    .badge {
+      margin-left: auto;
+      background: hsl(145 70% 50% / 0.15);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 0.25rem 0.625rem;
+      border-radius: 9999px;
+    }
+
+    main {
+      max-width: 48rem;
+      margin: 0 auto;
+      width: 100%;
+      flex: 1;
+      padding: 2rem 1.5rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .section-title span { color: var(--primary); }
+    .section-desc { margin-top: 0.25rem; font-size: 0.875rem; color: var(--muted); }
+
+    .grid {
+      display: grid;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .card {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      border-color: hsl(175 80% 50% / 0.4);
+      box-shadow: 0 0 20px hsl(175 80% 50% / 0.15);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.25rem;
+    }
+
+    .tag-primary { background: hsl(175 80% 50% / 0.15); color: var(--primary); }
+    .tag-accent { background: hsl(145 70% 50% / 0.15); color: var(--accent); }
+
+    .arrow { color: var(--muted); font-size: 0.875rem; }
+    .card-label { margin-left: auto; font-size: 0.75rem; color: var(--muted); }
+
+    .input-field {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      padding: 0.625rem 0.75rem;
+      border-radius: 0.5rem;
+      outline: none;
+      transition: box-shadow 0.2s;
+    }
+
+    .input-field::placeholder { color: var(--muted); }
+    .input-field:focus { box-shadow: 0 0 0 2px hsl(175 80% 50% / 0.5); }
+    .input-field.invalid { border-color: var(--destructive); }
+
+    .error-text { margin-top: 0.25rem; font-size: 0.75rem; color: var(--destructive); }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .result-box {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      padding: 0.625rem 0.75rem;
+      border-radius: 0.5rem;
+      min-height: 40px;
+      word-break: break-all;
+    }
+
+    .result-box .placeholder { color: var(--muted); }
+
+    .copy-btn {
+      width: 2.5rem;
+      height: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--muted);
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover { color: var(--primary); }
+    .copy-btn:disabled { opacity: 0.3; cursor: default; }
+    .copy-btn svg { width: 16px; height: 16px; }
+
+    .ref-table {
+      margin-top: 2rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    .ref-table h3 {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 0.75rem; }
+    th { text-align: left; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); color: var(--muted); }
+    td { padding: 0.375rem 1rem 0.375rem 0; }
+    tr + tr td { border-top: 1px solid hsl(220 15% 18% / 0.5); }
+    .col-primary { color: var(--primary); }
+    .col-accent { color: var(--accent); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo-icon">01</div>
+      <div class="logo-text">
+        <h1>NumConvert<span>.</span></h1>
+        <p>Number System Converter</p>
+      </div>
+      <span class="badge">PREMIUM</span>
+    </div>
+  </header>
+
+  <main>
+    <h2 class="section-title">Convert Numbers<span>_</span></h2>
+    <p class="section-desc">Real-time conversion between decimal, binary, and hexadecimal systems.</p>
+
+    <div class="grid">
+      <!-- Decimal → Binary -->
+      <div class="card">
+        <div class="card-header">
+          <span class="tag tag-primary">DEC</span>
+          <span class="arrow">→</span>
+          <span class="tag tag-accent">BIN</span>
+          <span class="card-label">Decimal → Binary</span>
+        </div>
+        <input class="input-field" id="dec-bin-input" type="text" placeholder="Enter decimal number…" oninput="handleConvert('dec-bin')" />
+        <p class="error-text" id="dec-bin-error" style="display:none"></p>
+        <div class="result-row">
+          <div class="result-box" id="dec-bin-result"><span class="placeholder">Result</span></div>
+          <button class="copy-btn" id="dec-bin-copy" disabled onclick="copyResult('dec-bin')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Decimal → Hexadecimal -->
+      <div class="card">
+        <div class="card-header">
+          <span class="tag tag-primary">DEC</span>
+          <span class="arrow">→</span>
+          <span class="tag tag-accent">HEX</span>
+          <span class="card-label">Decimal → Hexadecimal</span>
+        </div>
+        <input class="input-field" id="dec-hex-input" type="text" placeholder="Enter decimal number…" oninput="handleConvert('dec-hex')" />
+        <p class="error-text" id="dec-hex-error" style="display:none"></p>
+        <div class="result-row">
+          <div class="result-box" id="dec-hex-result"><span class="placeholder">Result</span></div>
+          <button class="copy-btn" id="dec-hex-copy" disabled onclick="copyResult('dec-hex')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Binary → Decimal -->
+      <div class="card">
+        <div class="card-header">
+          <span class="tag tag-primary">BIN</span>
+          <span class="arrow">→</span>
+          <span class="tag tag-accent">DEC</span>
+          <span class="card-label">Binary → Decimal</span>
+        </div>
+        <input class="input-field" id="bin-dec-input" type="text" placeholder="Enter binary number…" oninput="handleConvert('bin-dec')" />
+        <p class="error-text" id="bin-dec-error" style="display:none"></p>
+        <div class="result-row">
+          <div class="result-box" id="bin-dec-result"><span class="placeholder">Result</span></div>
+          <button class="copy-btn" id="bin-dec-copy" disabled onclick="copyResult('bin-dec')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reference Table -->
+    <div class="ref-table">
+      <h3>Quick Reference</h3>
+      <table>
+        <thead><tr><th>Decimal</th><th>Binary</th><th>Hex</th></tr></thead>
+        <tbody id="ref-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>NumConvert — Built for developers & students</footer>
+
+  <script>
+    const configs = {
+      'dec-bin': { validate: v => /^\d+$/.test(v), convert: v => parseInt(v,10).toString(2), fromLabel: 'decimal' },
+      'dec-hex': { validate: v => /^\d+$/.test(v), convert: v => parseInt(v,10).toString(16).toUpperCase(), fromLabel: 'decimal' },
+      'bin-dec': { validate: v => /^[01]+$/.test(v), convert: v => parseInt(v,2).toString(10), fromLabel: 'binary' },
+    };
+
+    function handleConvert(type) {
+      const input = document.getElementById(type + '-input');
+      const result = document.getElementById(type + '-result');
+      const error = document.getElementById(type + '-error');
+      const copyBtn = document.getElementById(type + '-copy');
+      const c = configs[type];
+      const val = input.value.trim();
+
+      if (!val) {
+        result.innerHTML = '<span class="placeholder">Result</span>';
+        error.style.display = 'none';
+        input.classList.remove('invalid');
+        copyBtn.disabled = true;
+        return;
+      }
+
+      if (!c.validate(val)) {
+        input.classList.add('invalid');
+        error.textContent = 'Invalid ' + c.fromLabel + ' input';
+        error.style.display = 'block';
+        result.innerHTML = '<span class="placeholder">Result</span>';
+        copyBtn.disabled = true;
+        return;
+      }
+
+      input.classList.remove('invalid');
+      error.style.display = 'none';
+      const converted = c.convert(val);
+      result.textContent = converted;
+      copyBtn.disabled = false;
+    }
+
+    function copyResult(type) {
+      const result = document.getElementById(type + '-result').textContent;
+      navigator.clipboard.writeText(result);
+      const btn = document.getElementById(type + '-copy');
+      btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="hsl(145,70%,50%)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      setTimeout(() => {
+        btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      }, 1500);
+    }
+
+    // Populate reference table
+    const nums = [0,1,2,4,8,10,15,16,255];
+    const tbody = document.getElementById('ref-body');
+    nums.forEach(n => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${n}</td><td class="col-primary">${n.toString(2)}</td><td class="col-accent">${n.toString(16).toUpperCase()}</td>`;
+      tbody.appendChild(tr);
+    });
+  </script>
+</body>
+</html>
